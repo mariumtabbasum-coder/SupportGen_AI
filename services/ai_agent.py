@@ -1,6 +1,4 @@
 import os, json
-from google import genai
-from google.genai import types
 from services.database import get_history, create_ticket
 
 SYSTEM_PROMPT = """
@@ -22,16 +20,16 @@ def create_support_ticket_tool(customer_name: str, email: str, subject: str, iss
 class SupportAgent:
     def __init__(self, knowledge):
         self.knowledge = knowledge
-        key = os.getenv("GEMINI_API_KEY")
-        try:
-            self.client = genai.Client(api_key=key) if key else None
-        except Exception as exc:
-            self.client = None
-            print(f"Gemini client unavailable: {exc}")
+        self.api_key = os.getenv("GEMINI_API_KEY")
+        self.client = None
 
     def reply(self, message, session_id):
         if not self.client:
-            raise RuntimeError("GEMINI_API_KEY is missing.")
+            if not self.api_key:
+                raise RuntimeError("GEMINI_API_KEY is missing.")
+            from google import genai
+            from google.genai import types
+            self.client = genai.Client(api_key=self.api_key)
         matches = self.knowledge.search(message)
         context = "\n\n".join([m["text"] for m in matches]) if matches else "No relevant knowledge-base results found."
         history = get_history(session_id, limit=12)

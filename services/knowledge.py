@@ -1,8 +1,5 @@
 import os, json, hashlib
 from pathlib import Path
-from google import genai
-from google.genai import types
-from pinecone import Pinecone
 
 class KnowledgeBase:
     """Gemini embeddings + Pinecone semantic retrieval."""
@@ -13,19 +10,11 @@ class KnowledgeBase:
             self.dimension = int(os.getenv("PINECONE_DIMENSION", "768"))
         except ValueError:
             self.dimension = 768
-        try:
-            self.client = genai.Client(api_key=self.api_key) if self.api_key else None
-        except Exception as exc:
-            self.client = None
-            print(f"Gemini client unavailable: {exc}")
-        try:
-            pinecone_key = os.getenv("PINECONE_API_KEY")
-            self.pc = Pinecone(api_key=pinecone_key) if pinecone_key else None
-        except Exception as exc:
-            self.pc = None
-            print(f"Pinecone client unavailable: {exc}")
+        self.client = None
+        self.pinecone_key = os.getenv("PINECONE_API_KEY")
+        self.pc = None
         self.index = None
-        self.connection_error = None if self.pc else "Pinecone client is not configured."
+        self.connection_error = None if self.pinecone_key else "PINECONE_API_KEY is missing."
         self._connection_attempted = False
 
     def _ensure_index(self):
@@ -36,9 +25,11 @@ class KnowledgeBase:
         if self._connection_attempted:
             return False
         self._connection_attempted = True
-        if not self.pc:
+        if not self.pinecone_key:
             return False
         try:
+            from pinecone import Pinecone
+            self.pc = Pinecone(api_key=self.pinecone_key)
             self._connect_index()
             self.connection_error = None
             return True
@@ -74,11 +65,16 @@ class KnowledgeBase:
 
     def embed(self, text):
         if not self.client:
-            raise RuntimeError("GEMINI_API_KEY is missing.")
+            if not self.api_key:
+                raise RuntimeError("GEMINI_API_KEY is missing.")
+            from google import genai
+            from google.genai import types
+            self.client = genai.Client(api_key=self.api_key)
+            self._embed_config = types.EmbedContentConfig
         result = self.client.models.embed_content(
             model=os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"),
             contents=text,
-            config=types.EmbedContentConfig(output_dimensionality=self.dimension)
+            config=self._embed_config(output_dimensionality=self.dimension)
         )
         return result.embeddings[0].values
 

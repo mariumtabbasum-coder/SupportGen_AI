@@ -7,8 +7,14 @@ APP_DIR = Path(__file__).resolve().parent.parent
 # Vercel's deployment filesystem is read-only. /tmp is writable, though it is
 # ephemeral and scoped to a function instance. Keep the project-local database
 # for normal local development.
-DEFAULT_DB_PATH = str(Path(tempfile.gettempdir()) / "supportgen.db") if os.getenv("VERCEL") else str(APP_DIR / "supportgen.db")
-DB_PATH = os.getenv("DATABASE_PATH", DEFAULT_DB_PATH)
+if os.getenv("VERCEL"):
+    # Vercel may also have DATABASE_PATH copied from .env.example (a relative
+    # path), which would point into the read-only deployment directory. Keep
+    # every SQLite path inside the writable temp directory on serverless.
+    configured_name = Path(os.getenv("DATABASE_PATH", "supportgen.db")).name
+    DB_PATH = str(Path(tempfile.gettempdir()) / (configured_name or "supportgen.db"))
+else:
+    DB_PATH = os.getenv("DATABASE_PATH", str(APP_DIR / "supportgen.db"))
 
 def connect():
     conn = sqlite3.connect(DB_PATH)
