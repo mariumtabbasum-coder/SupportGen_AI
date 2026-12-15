@@ -1,0 +1,62 @@
+[
+  {
+    "category": "Orders",
+    "question": "How can I track my order?",
+    "answer": "Open My Account, choose Orders, and select Track Order. You can also use the tracking link in your shipping confirmation email. Tracking may take up to 24 hours to update."
+  },
+  {
+    "category": "Orders",
+    "question": "Can I change my shipping address after placing an order?",
+    "answer": "Contact support as soon as possible. Address changes may be possible before an order is dispatched, but cannot be guaranteed after shipment."
+  },
+  {
+    "category": "Returns",
+    "question": "What is your return policy?",
+    "answer": "Eligible unused items in their original packaging can be returned within 30 days of delivery. Some categories may have different conditions. Contact support with your order number to confirm eligibility."
+  },
+  {
+    "category": "Returns",
+    "question": "How do I request a refund?",
+    "answer": "Start a return request from My Account > Orders > Return Item. Once the returned item is inspected and approved, the refund is sent to the original payment method. Bank processing times vary."
+  },
+  {
+    "category": "Payments",
+    "question": "Which payment methods are accepted?",
+    "answer": "Available payment methods are displayed at checkout and may vary by region. If a payment method is not shown at checkout, it is not currently available for that order."
+  },
+  {
+    "category": "Payments",
+    "question": "My payment failed but money was deducted. What should I do?",
+    "answer": "Some failed transactions appear as pending authorizations and are automatically reversed by the bank. Please allow your bank's normal reversal period. If the amount remains deducted, contact support with the transaction reference. Never share your full card number or CVV."
+  },
+  {
+    "category": "Shipping",
+    "question": "How long does delivery take?",
+    "answer": "Estimated delivery dates are shown at checkout and in the order confirmation. Delivery time depends on the destination and selected shipping method."
+  },
+  {
+    "category": "Account",
+    "question": "How can I reset my password?",
+    "answer": "Select Forgot Password on the sign-in page, enter your registered email, and follow the secure reset link. Check your spam folder if the email does not arrive."
+  },
+  {
+    "category": "Account",
+    "question": "How can I update my email address?",
+    "answer": "Sign in, open Account Settings, and update your email address. You may need to verify the new email before the change is complete."
+  },
+  {
+    "category": "Support",
+    "question": "How can I speak to a human support agent?",
+    "answer": "Ask SupportGen AI to create a support ticket. Share a short description of the issue and an email address where the team can contact you. Do not share passwords or full payment card details."
+  },
+  {
+    "category": "Security",
+    "question": "Is my personal information safe?",
+    "answer": "Use only the official website and never share passwords, one-time codes, or full payment card details in a support conversation. Contact the support team if you suspect unauthorized account access."
+  },
+  {
+    "category": "Orders",
+    "question": "What if my order arrives damaged?",
+    "answer": "Keep the packaging and take clear photos of the damaged item. Contact support with your order number and photos so the team can review the issue and advise on the next steps."
+  }
+]
