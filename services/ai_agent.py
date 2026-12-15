@@ -23,7 +23,11 @@ class SupportAgent:
     def __init__(self, knowledge):
         self.knowledge = knowledge
         key = os.getenv("GEMINI_API_KEY")
-        self.client = genai.Client(api_key=key) if key else None
+        try:
+            self.client = genai.Client(api_key=key) if key else None
+        except Exception as exc:
+            self.client = None
+            print(f"Gemini client unavailable: {exc}")
 
     def reply(self, message, session_id):
         if not self.client:
