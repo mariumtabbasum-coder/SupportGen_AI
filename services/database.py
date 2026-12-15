@@ -1,7 +1,13 @@
 import sqlite3, json, os
 from datetime import datetime, timezone
+from pathlib import Path
 
-DB_PATH = os.getenv("DATABASE_PATH", "supportgen.db")
+APP_DIR = Path(__file__).resolve().parent.parent
+# Vercel's deployment filesystem is read-only. /tmp is writable, though it is
+# ephemeral and scoped to a function instance. Keep the project-local database
+# for normal local development.
+DEFAULT_DB_PATH = "/tmp/supportgen.db" if os.getenv("VERCEL") else str(APP_DIR / "supportgen.db")
+DB_PATH = os.getenv("DATABASE_PATH", DEFAULT_DB_PATH)
 
 def connect():
     conn = sqlite3.connect(DB_PATH)

@@ -1,4 +1,5 @@
 import os, json, hashlib
+from pathlib import Path
 from google import genai
 from google.genai import types
 from pinecone import Pinecone
@@ -13,7 +14,15 @@ class KnowledgeBase:
         self.pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY")) if os.getenv("PINECONE_API_KEY") else None
         self.index = None
         if self.pc:
-            self._connect_index()
+            try:
+                self._connect_index()
+            except Exception as exc:
+                # Keep the web app available when an optional external service
+                # is misconfigured or temporarily unreachable.
+                self.connection_error = str(exc)
+                print(f"Pinecone unavailable: {exc}")
+        else:
+            self.connection_error = "PINECONE_API_KEY is missing."
 
     def _connect_index(self):
         # Reuse an existing project index. Creating one on every misconfigured
@@ -53,6 +62,9 @@ class KnowledgeBase:
     def seed_from_json(self, path):
         if not self.index:
             raise RuntimeError("Pinecone is not connected. Add PINECONE_API_KEY to .env.")
+        path = Path(path)
+        if not path.is_absolute():
+            path = Path(__file__).resolve().parent.parent / path
         with open(path, encoding="utf-8") as file:
             items = json.load(file)
         vectors = []

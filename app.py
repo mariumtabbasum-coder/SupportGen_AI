@@ -1,4 +1,5 @@
 import os, json
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, jsonify
 from dotenv import load_dotenv
@@ -8,6 +9,7 @@ from services.knowledge import KnowledgeBase
 
 load_dotenv()
 app = Flask(__name__)
+APP_DIR = Path(__file__).resolve().parent
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "change-this-secret-key")
 init_db()
 knowledge = KnowledgeBase()
@@ -76,7 +78,7 @@ def tickets():
 @app.post("/api/knowledge/seed")
 def seed_knowledge():
     try:
-        count = knowledge.seed_from_json("data/faq_knowledge_base.json")
+        count = knowledge.seed_from_json(APP_DIR / "data" / "faq_knowledge_base.json")
         return jsonify({"success": True, "indexed": count})
     except Exception as exc:
         app.logger.exception("Knowledge seeding failed")
